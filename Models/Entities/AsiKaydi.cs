@@ -2,6 +2,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinikSistemi.Models.Entities;
 
+/// <summary>
+/// Hayvanın aşı geçmişi. Hayvanla birlikte silinir (Cascade); aşı kaydının
+/// kendisi bağımsız bir varlık değil, hayvanın tıbbi dosyasının parçasıdır.
+/// </summary>
 public class AsiKaydi
 {
     public int Id { get; set; }
@@ -16,6 +20,7 @@ public class AsiKaydi
     [Required(ErrorMessage = "Yapıldığı tarih zorunludur.")]
     public DateOnly YapildigiTarih { get; set; }
 
+    // İş kuralı: bu tarih yaklaşınca sahibine hatırlatma üretilebilir (servis katmanı).
     [Required(ErrorMessage = "Sonraki doz tarihi zorunludur.")]
     public DateOnly SonrakiDozTarihi { get; set; }
 

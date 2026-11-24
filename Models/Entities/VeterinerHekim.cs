@@ -2,6 +2,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinikSistemi.Models.Entities;
 
+/// <summary>
+/// Kliniğe bağlı çalışan hekim. Haftalık müsaitliği ve randevuları üzerinden
+/// takvim planlaması yapılır; aynı saate iki randevu verilmemesi servis katmanında kontrol edilir.
+/// </summary>
 public class VeterinerHekim
 {
     public int Id { get; set; }
@@ -25,6 +29,8 @@ public class VeterinerHekim
     public int KlinikId { get; set; }
 
     public Klinik? Klinik { get; set; }
+    // Müsaitlik hekimin bağımlı verisi olduğu için Cascade; randevular ise geçmiş
+    // kayıtları korumak amacıyla Restrict ile silinmeye karşı korunur (bkz. ApplicationDbContext).
     public ICollection<HekimMusaitlik> Musaitlikler { get; set; } = new List<HekimMusaitlik>();
     public ICollection<Randevu> Randevular { get; set; } = new List<Randevu>();
 }

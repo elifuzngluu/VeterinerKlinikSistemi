@@ -2,6 +2,11 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinikSistemi.Models.Entities;
 
+/// <summary>
+/// Hizmet, hekim, hayvan ve randevuların bağlandığı kök (tenant) varlık.
+/// DbContext'te bu varlığa giden FK'lar Restrict ile korunur; klinik silinirken
+/// geçmiş hasta ve randevu kayıtları yanlışlıkla yok edilmez.
+/// </summary>
 public class Klinik
 {
     public int Id { get; set; }
