@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikSistemi.Data;
 using VeterinerKlinikSistemi.Models.Entities;
+using VeterinerKlinikSistemi.Services.Implementations;
+using VeterinerKlinikSistemi.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,6 +38,16 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 
 // Önce MVC kurulur; REST API (Gün 4) ve MCP (Gün 5) aynı servis katmanını paylaşacak.
 builder.Services.AddControllersWithViews();
+
+// İş mantığı servis katmanında toplanır: MVC, REST API ve MCP aynı örnekleri kullanır.
+// Scoped yaşam süresi DbContext ile aynıdır; bir istek boyunca tek context/transaction akışı olur
+// ve IDOR/iş kuralı kontrolleri her kanalda aynı şekilde uygulanır.
+builder.Services.AddScoped<IKlinikService, KlinikService>();
+builder.Services.AddScoped<IHizmetService, HizmetService>();
+builder.Services.AddScoped<IVeterinerHekimService, VeterinerHekimService>();
+builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
+builder.Services.AddScoped<IAsiKaydiService, AsiKaydiService>();
+builder.Services.AddScoped<IRandevuService, RandevuService>();
 
 var app = builder.Build();
 
