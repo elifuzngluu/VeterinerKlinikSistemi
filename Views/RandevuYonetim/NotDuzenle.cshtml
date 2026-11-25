@@ -1,0 +1,63 @@
+@model RandevuNotViewModel
+@{
+    ViewData["Title"] = "Muayene Notu";
+}
+
+<h1 class="h3 mb-3">Muayene Notu</h1>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-header bg-light fw-semibold">Randevu Bilgileri</div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Hasta</dt>
+            <dd class="col-sm-9">@Model.HastaAdi</dd>
+            <dt class="col-sm-3">Hekim</dt>
+            <dd class="col-sm-9">@Model.HekimAdi</dd>
+            <dt class="col-sm-3">Klinik / Hizmet</dt>
+            <dd class="col-sm-9">@Model.KlinikAdi / @Model.HizmetAdi</dd>
+            <dt class="col-sm-3">Tarih</dt>
+            <dd class="col-sm-9">@Model.BaslangicZamani.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+            <dt class="col-sm-3">Durum</dt>
+            <dd class="col-sm-9">
+                @if (Model.Durum == RandevuDurumu.Onaylandi)
+                {
+                    <span class="badge bg-success">Onaylandı</span>
+                }
+                else if (Model.Durum == RandevuDurumu.Reddedildi)
+                {
+                    <span class="badge bg-danger">Reddedildi</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark">Bekliyor</span>
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="NotDuzenle" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="MuayeneNotu" class="form-label"></label>
+                <textarea asp-for="MuayeneNotu" class="form-control" rows="6" placeholder="Muayene bulgularını ve önerileri buraya yazın..."></textarea>
+                <span asp-validation-for="MuayeneNotu" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Notu Kaydet</button>
+                <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

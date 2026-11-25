@@ -1,0 +1,57 @@
+@model IReadOnlyList<Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Hizmetler</h1>
+        <p class="text-muted mb-0">Ücret ve süre tanımları randevularda otomatik kullanılır.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Yeni Hizmet</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Ad</th>
+                <th>Klinik</th>
+                <th>Ücret</th>
+                <th>Süre</th>
+                <th>Açıklama</th>
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">Kayıtlı hizmet bulunamadı.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var hizmet in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@hizmet.Ad</td>
+                        <td>@(hizmet.Klinik?.Ad ?? "-")</td>
+                        <td>@hizmet.Ucret.ToString("C2")</td>
+                        <td>@hizmet.SureDakika dk</td>
+                        <td>@(hizmet.Aciklama ?? "-")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <form asp-action="Delete" asp-route-id="@hizmet.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('@hizmet.Ad hizmetini silmek istediğinizden emin misiniz?');">
+                                    Sil
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

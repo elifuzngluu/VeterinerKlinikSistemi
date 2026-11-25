@@ -1,0 +1,56 @@
+@model HekimMusaitlikFormViewModel
+@{
+    ViewData["Title"] = "Müsaitlik Ekle";
+    var hekimAdi = ViewBag.HekimAdi as string ?? "Hekim";
+    var hekimId = ViewBag.HekimId;
+}
+
+<h1 class="h3 mb-3">Müsaitlik Ekle</h1>
+<p class="text-muted">@hekimAdi için haftalık çalışma saati tanımlayın.</p>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="MusaitlikEkle" asp-route-id="@hekimId" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Gun" class="form-label"></label>
+                    <select asp-for="Gun" class="form-select">
+                        @foreach (var gun in Enum.GetValues<DayOfWeek>())
+                        {
+                            <option value="@gun">@gun.TurkceAdi()</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Gun" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="BaslangicSaati" class="form-label"></label>
+                    <input asp-for="BaslangicSaati" type="time" class="form-control" />
+                    <span asp-validation-for="BaslangicSaati" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="BitisSaati" class="form-label"></label>
+                    <input asp-for="BitisSaati" type="time" class="form-control" />
+                    <span asp-validation-for="BitisSaati" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="AktifMi" class="form-check-input" />
+                <label asp-for="AktifMi" class="form-check-label"></label>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Musaitlikler" asp-route-id="@hekimId" class="btn btn-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,60 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmet Düzenle";
+}
+
+<h1 class="h3 mb-3">Hizmet Düzenle</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Aciklama" class="form-label"></label>
+                <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Aciklama" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="KlinikId" class="form-label"></label>
+                    <select asp-for="KlinikId" class="form-select" asp-items="ViewBag.Klinikler">
+                        <option value="">-- Klinik seçiniz --</option>
+                    </select>
+                    <span asp-validation-for="KlinikId" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Ucret" class="form-label"></label>
+                    <input asp-for="Ucret" class="form-control" />
+                    <span asp-validation-for="Ucret" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="SureDakika" class="form-label"></label>
+                    <input asp-for="SureDakika" class="form-control" />
+                    <span asp-validation-for="SureDakika" class="text-danger"></span>
+                </div>
+            </div>
+
+            <p class="text-muted small">Ücret/süre değişikliği yeni randevulara uygulanır; geçmiş randevuların kopyalanmış değerleri korunur.</p>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+                <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

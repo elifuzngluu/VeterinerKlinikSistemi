@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Erişim Reddedildi";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-warning shadow-sm">
+            <div class="card-header bg-warning">Erişim Reddedildi</div>
+            <div class="card-body">
+                <p class="mb-3">
+                    Bu sayfayı görüntüleme yetkiniz yok. Hesabınızın rolü (Admin, Veteriner veya Üye)
+                    istediğiniz işlem için yeterli olmayabilir.
+                </p>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Ana Sayfaya Dön</a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary">Giriş Yap</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

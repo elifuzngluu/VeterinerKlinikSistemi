@@ -1,0 +1,70 @@
+@model IReadOnlyList<HekimMusaitlik>
+@{
+    ViewData["Title"] = "Haftalık Çalışma Saatleri";
+    var hekimAdi = ViewBag.HekimAdi as string ?? "Hekim";
+    var hekimId = ViewBag.HekimId;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Haftalık Çalışma Saatleri</h1>
+        <p class="text-muted mb-0">@hekimAdi için tanımlı haftalık mesai aralıkları.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="MusaitlikEkle" asp-route-id="@hekimId" class="btn btn-primary">Yeni Saat Aralığı</a>
+        <a asp-action="Index" class="btn btn-secondary">Hekimlere Dön</a>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Gün</th>
+                <th>Başlangıç</th>
+                <th>Bitiş</th>
+                <th>Durum</th>
+                <th class="text-end">İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">Bu hekim için müsaitlik kaydı bulunamadı.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var musaitlik in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@musaitlik.Gun.TurkceAdi()</td>
+                        <td>@musaitlik.BaslangicSaati.ToString("HH:mm")</td>
+                        <td>@musaitlik.BitisSaati.ToString("HH:mm")</td>
+                        <td>
+                            @if (musaitlik.AktifMi)
+                            {
+                                <span class="badge bg-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Pasif</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <form asp-action="MusaitlikSil" asp-route-id="@musaitlik.Id" asp-route-hekimId="@hekimId" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Bu saat aralığını silmek istediğinizden emin misiniz?');">
+                                    Sil
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<p class="text-muted small">Yeni randevular yalnızca aktif mesai aralıkları içinde oluşturulabilir; çakışma kontrolü bu kayıtları kullanır.</p>
