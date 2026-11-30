@@ -1,0 +1,119 @@
+@model RandevuOlusturmaViewModel
+@{
+    ViewData["Title"] = "Yeni Randevu";
+}
+
+<h1 class="h3 mb-3">Yeni Randevu Al</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Dto.KlinikId" class="form-label"></label>
+                    <select asp-for="Dto.KlinikId" asp-items="Model.Klinikler" class="form-select" id="klinikSecimi">
+                        <option value="">Klinik seçiniz</option>
+                    </select>
+                    <span asp-validation-for="Dto.KlinikId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Dto.EvcilHayvanId" class="form-label"></label>
+                    <select asp-for="Dto.EvcilHayvanId" asp-items="Model.Hayvanlar" class="form-select" id="hayvanSecimi">
+                        <option value="">Hayvan seçiniz</option>
+                    </select>
+                    <span asp-validation-for="Dto.EvcilHayvanId" class="text-danger"></span>
+                    <div class="form-text">Yalnızca size ait ve seçili kliniğe kayıtlı hayvanlar listelenir.</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Dto.VeterinerHekimId" class="form-label"></label>
+                    <select asp-for="Dto.VeterinerHekimId" asp-items="Model.VeterinerHekimler" class="form-select" id="hekimSecimi">
+                        <option value="">Hekim seçiniz</option>
+                    </select>
+                    <span asp-validation-for="Dto.VeterinerHekimId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Dto.HizmetId" class="form-label"></label>
+                    <select asp-for="Dto.HizmetId" asp-items="Model.Hizmetler" class="form-select" id="hizmetSecimi">
+                        <option value="">Hizmet seçiniz</option>
+                    </select>
+                    <span asp-validation-for="Dto.HizmetId" class="text-danger"></span>
+                    <div id="hizmetBilgi" class="form-text">Ücret ve süre seçilen hizmetten otomatik alınır.</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="BaslangicZamaniYerel" class="form-label"></label>
+                    <input asp-for="BaslangicZamaniYerel" type="datetime-local" class="form-control" />
+                    <span asp-validation-for="BaslangicZamaniYerel" class="text-danger"></span>
+                    <div class="form-text">Saatinizi yerel saatiniz olarak girin; sistem UTC'ye çevirerek kaydeder.</div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Randevuyu Oluştur</button>
+                <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        // Sunucu tarafında klinik bazlı hazırlanan seçenekler; hekim/hizmet uyumu yine serviste doğrulanır.
+        const klinikSecenekleri = @Html.Raw(Model.KlinikSecenekleriJson);
+        const klinikSecimi = document.getElementById('klinikSecimi');
+        const hayvanSecimi = document.getElementById('hayvanSecimi');
+        const hekimSecimi = document.getElementById('hekimSecimi');
+        const hizmetSecimi = document.getElementById('hizmetSecimi');
+        const hizmetBilgi = document.getElementById('hizmetBilgi');
+
+        function doldur(secim, kayitlar, secili) {
+            secim.innerHTML = '';
+            const bos = document.createElement('option');
+            bos.value = '';
+            bos.textContent = 'Seçiniz';
+            secim.appendChild(bos);
+
+            (kayitlar || []).forEach(function (kayit) {
+                const secenek = document.createElement('option');
+                secenek.value = kayit.Id;
+                secenek.textContent = kayit.Ad;
+                if (String(kayit.Id) === String(secili)) secenek.selected = true;
+                secim.appendChild(secenek);
+            });
+        }
+
+        function hizmetBilgisiniGoster() {
+            const veri = klinikSecenekleri[klinikSecimi.value];
+            const secili = veri && veri.Hizmetler.find(function (h) {
+                return String(h.Id) === String(hizmetSecimi.value);
+            });
+            hizmetBilgi.textContent = secili
+                ? secili.SureDakika + ' dakika · ' +
+                  Number(secili.Ucret).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' ₺'
+                : 'Ücret ve süre seçilen hizmetten otomatik alınır.';
+        }
+
+        function klinikDegisti(secili) {
+            secili = secili || {};
+            const veri = klinikSecenekleri[klinikSecimi.value];
+            doldur(hayvanSecimi, veri ? veri.Hayvanlar : [], secili.hayvan);
+            doldur(hekimSecimi, veri ? veri.Hekimler : [], secili.hekim);
+            doldur(hizmetSecimi, veri ? veri.Hizmetler : [], secili.hizmet);
+            hizmetBilgisiniGoster();
+        }
+
+        klinikSecimi.addEventListener('change', function () { klinikDegisti(); });
+        hizmetSecimi.addEventListener('change', hizmetBilgisiniGoster);
+
+        // Hata sonrası form yeniden görüntülendiğinde seçimler korunur.
+        klinikDegisti({
+            hayvan: @Model.Dto.EvcilHayvanId,
+            hekim: @Model.Dto.VeterinerHekimId,
+            hizmet: @Model.Dto.HizmetId
+        });
+    </script>
+}

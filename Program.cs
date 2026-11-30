@@ -59,6 +59,10 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Kullanıcı tarafından çalışma zamanında yüklenen fotoğraflar static asset manifestinde
+// bulunmaz; MapStaticAssets'ın yanında UseStaticFiles bunların wwwroot'tan servis edilmesini sağlar.
+app.UseStaticFiles();
 app.UseRouting();
 
 // Kimlik doğrulama yetkilendirmeden ÖNCE çalışmalı.

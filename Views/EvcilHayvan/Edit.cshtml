@@ -1,0 +1,76 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = "Evcil Hayvanı Düzenle";
+    var mevcutFotograf = ViewBag.MevcutFotograf as string;
+}
+
+<h1 class="h3 mb-3">Evcil Hayvanı Düzenle</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            @Html.ValidationMessage("fotograf", new { @class = "text-danger d-block mb-2" })
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" />
+                    <span asp-validation-for="Ad" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Tur" class="form-label"></label>
+                    <input asp-for="Tur" class="form-control" />
+                    <span asp-validation-for="Tur" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Irk" class="form-label"></label>
+                    <input asp-for="Irk" class="form-control" />
+                    <span asp-validation-for="Irk" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DogumTarihi" class="form-label"></label>
+                    <input asp-for="DogumTarihi" type="date" class="form-control" />
+                    <span asp-validation-for="DogumTarihi" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Kilo" class="form-label"></label>
+                    <input asp-for="Kilo" class="form-control" step="0.01" />
+                    <span asp-validation-for="Kilo" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="KlinikId" class="form-label"></label>
+                    <select asp-for="KlinikId" asp-items="ViewBag.Klinikler" class="form-select">
+                        <option value="">Klinik seçiniz</option>
+                    </select>
+                    <span asp-validation-for="KlinikId" class="text-danger"></span>
+                </div>
+                <div class="col-12 mb-3">
+                    @if (!string.IsNullOrWhiteSpace(mevcutFotograf))
+                    {
+                        <div class="mb-2">
+                            <img src="@mevcutFotograf" alt="@Model.Ad" style="max-height: 160px;" class="img-thumbnail" />
+                            <div class="form-text">Yeni dosya seçmezseniz mevcut fotoğraf korunur.</div>
+                        </div>
+                    }
+                    <label for="fotograf" class="form-label">Yeni Fotoğraf (isteğe bağlı)</label>
+                    <input name="fotograf" id="fotograf" type="file" class="form-control"
+                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                    <div class="form-text">Yalnızca .jpg, .jpeg, .png, .webp; en fazla 5 MB.</div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+                <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

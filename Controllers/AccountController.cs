@@ -76,6 +76,76 @@ public class AccountController : Controller
         return RedirectToAction("Index", "Home");
     }
 
+    // GET: /Account/Register
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult Register(string? returnUrl = null)
+    {
+        // Giriş yapmış kullanıcı kayıt formunu görmesin; rol değiştirmek için önce çıkış gerekir.
+        if (User.Identity?.IsAuthenticated == true)
+            return RedirectToAction("Index", "Home");
+
+        ViewData["ReturnUrl"] = returnUrl;
+        return View(new RegisterViewModel());
+    }
+
+    // POST: /Account/Register
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Register(RegisterViewModel model, string? returnUrl = null)
+    {
+        ViewData["ReturnUrl"] = returnUrl;
+
+        // 1) DataAnnotations: istemci jQuery Validation atlansa bile sunucuda yeniden doğrulanır.
+        if (!ModelState.IsValid)
+            return View(model);
+
+        // Kullanıcı adı ile e-posta aynı tutulur; Identity "RequireUniqueEmail" ile tekrarı engeller.
+        var kullanici = new ApplicationUser
+        {
+            UserName = model.Email,
+            Email = model.Email,
+            // Bu ödevde IEmailSender yapılandırılmadığı için onama postası gönderilemez.
+            // Üretimde false bırakılıp e-posta onay akışı çalıştırılmalıdır.
+            EmailConfirmed = true
+        };
+
+        var sonuc = await _userManager.CreateAsync(kullanici, model.Password);
+        if (!sonuc.Succeeded)
+        {
+            // Identity'nin şifre/kullanıcı hatalarını ilgili alana bağlarız; formda görünür olur.
+            foreach (var hata in sonuc.Errors)
+            {
+                var alan = hata.Code.Contains("Password", StringComparison.OrdinalIgnoreCase)
+                    ? nameof(model.Password)
+                    : string.Empty;
+                ModelState.AddModelError(alan, hata.Description);
+            }
+            return View(model);
+        }
+
+        // Rol adı DbInitializer sabitinden alınır: 'Üye' yazımı tek kaynaktan gelir.
+        var rolSonucu = await _userManager.AddToRoleAsync(kullanici, DbInitializer.UyeRole);
+        if (!rolSonucu.Succeeded)
+        {
+            // Yarıda kalan (rolsüz) hesap bırakılmaz; veri tutarlılığı korunur.
+            await _userManager.DeleteAsync(kullanici);
+            ModelState.AddModelError(string.Empty, "Kayıt sırasında Üye rolü atanamadı. Lütfen tekrar deneyin.");
+            return View(model);
+        }
+
+        // Kayıt sonrası oturum açılır; kullanıcı hemen Üye ekranlarını kullanabilir.
+        await _signInManager.SignInAsync(kullanici, isPersistent: false);
+        TempData["Basari"] = "Kaydınız oluşturuldu. Hoş geldiniz.";
+
+        // Open redirect engeli: yalnızca uygulama içi (yerel) URL'lere yönlendirme yapılır.
+        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            return Redirect(returnUrl);
+
+        return RedirectToAction("Index", "Home");
+    }
+
     // POST: /Account/Logout
     [HttpPost]
     [ValidateAntiForgeryToken]

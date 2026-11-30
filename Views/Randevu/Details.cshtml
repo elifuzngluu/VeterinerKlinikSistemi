@@ -1,0 +1,56 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var durum = Model.Durum switch
+    {
+        RandevuDurumu.Onaylandi => ("Onaylandı", "bg-success"),
+        RandevuDurumu.Reddedildi => ("Reddedildi", "bg-danger"),
+        _ => ("Bekliyor", "bg-warning text-dark")
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Randevu Detayı</h1>
+    <a asp-action="Index" class="btn btn-secondary">Randevularıma Dön</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">@Model.BaslangicZamaniUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+        <span class="badge @durum.Item2">@durum.Item1</span>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Evcil Hayvan</dt>
+            <dd class="col-sm-9">@(Model.EvcilHayvan?.Ad ?? "-")</dd>
+            <dt class="col-sm-3">Klinik</dt>
+            <dd class="col-sm-9">@(Model.Klinik?.Ad ?? "-")</dd>
+            <dt class="col-sm-3">Veteriner Hekim</dt>
+            <dd class="col-sm-9">@(Model.VeterinerHekim?.AdSoyad ?? "-")</dd>
+            <dt class="col-sm-3">Hizmet</dt>
+            <dd class="col-sm-9">@(Model.Hizmet?.Ad ?? "-")</dd>
+            <dt class="col-sm-3">Süre</dt>
+            <dd class="col-sm-9">@Model.SureDakika dakika</dd>
+            <dt class="col-sm-3">Ücret</dt>
+            <dd class="col-sm-9">@Model.Ucret.ToString("N2") ₺</dd>
+            <dt class="col-sm-3">Muayene Notu</dt>
+            <dd class="col-sm-9">
+                @if (string.IsNullOrWhiteSpace(Model.MuayeneNotu))
+                {
+                    <span class="text-muted">Henüz girilmedi.</span>
+                }
+                else
+                {
+                    <div class="alert alert-light border mb-0">@Model.MuayeneNotu</div>
+                }
+            </dd>
+        </dl>
+
+        <form asp-action="Iptal" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-outline-danger"
+                    onclick="return confirm('Bu randevuyu iptal etmek istiyor musunuz?');">Randevuyu İptal Et</button>
+        </form>
+    </div>
+</div>
+
+<p class="text-muted small mt-3">Ücret ve süre, randevu oluşturulurken seçilen hizmet kaydından kopyalanır; sonradan değişse bile geçmiş randevu sabit kalır.</p>

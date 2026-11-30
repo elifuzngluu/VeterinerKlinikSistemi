@@ -1,0 +1,136 @@
+@model EvcilHayvanDetayViewModel
+@{
+    ViewData["Title"] = $"{Model.Hayvan.Ad} - Detay";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">@Model.Hayvan.Ad</h1>
+        <p class="text-muted mb-0">@Model.Hayvan.Tur &middot; @Model.Hayvan.Irk &middot; Aşı Takvimi</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Hayvan.Id" class="btn btn-outline-secondary">Düzenle</a>
+        <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            @if (!string.IsNullOrWhiteSpace(Model.Hayvan.FotografYolu))
+            {
+                <img src="@Model.Hayvan.FotografYolu" class="card-img-top" alt="@Model.Hayvan.Ad" />
+            }
+            else
+            {
+                <div class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 220px;">Fotoğraf yok</div>
+            }
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-6">Doğum tarihi</dt>
+                    <dd class="col-6">@Model.Hayvan.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+                    <dt class="col-6">Kilo</dt>
+                    <dd class="col-6">@Model.Hayvan.Kilo kg</dd>
+                    <dt class="col-6">Klinik</dt>
+                    <dd class="col-6">@(Model.Hayvan.Klinik?.Ad ?? "-")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Aşı Kayıtları</span>
+                <span class="badge bg-secondary">@Model.AsiKayitlari.Count kayıt</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Aşı</th>
+                                <th>Yapıldığı</th>
+                                <th>Sonraki Doz</th>
+                                <th>Not</th>
+                                <th class="text-end">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.AsiKayitlari.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-3">Henüz aşı kaydı eklenmemiş.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var asi in Model.AsiKayitlari)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@asi.AsiAdi</td>
+                                        <td class="text-nowrap">@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                        <td class="text-nowrap">
+                                            @asi.SonrakiDozTarihi.ToString("dd.MM.yyyy")
+                                            @if (asi.SonrakiDozTarihi <= DateOnly.FromDateTime(DateTime.Today))
+                                            {
+                                                <span class="badge bg-warning text-dark">Yaklaştı</span>
+                                            }
+                                        </td>
+                                        <td>@(string.IsNullOrWhiteSpace(asi.Not) ? "-" : asi.Not)</td>
+                                        <td class="text-end">
+                                            <form asp-action="AsiSil" asp-route-id="@asi.Id" asp-route-evcilHayvanId="@Model.Hayvan.Id" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                        onclick="return confirm('Bu aşı kaydı silinsin mi?');">Sil</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Yeni Aşı Kaydı Ekle</div>
+            <div class="card-body">
+                <form asp-action="AsiEkle" asp-route-id="@Model.Hayvan.Id" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    @* Hayvan Id'si formda değil, rolden gelir: istemci başka hayvana aşı ekleyemez. *@
+
+                    <div class="mb-3">
+                        <label asp-for="YeniAsi.AsiAdi" class="form-label"></label>
+                        <input asp-for="YeniAsi.AsiAdi" class="form-control" placeholder="Örn. Kuduz" />
+                        <span asp-validation-for="YeniAsi.AsiAdi" class="text-danger"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="YeniAsi.YapildigiTarih" class="form-label"></label>
+                            <input asp-for="YeniAsi.YapildigiTarih" type="date" class="form-control" />
+                            <span asp-validation-for="YeniAsi.YapildigiTarih" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="YeniAsi.SonrakiDozTarihi" class="form-label"></label>
+                            <input asp-for="YeniAsi.SonrakiDozTarihi" type="date" class="form-control" />
+                            <span asp-validation-for="YeniAsi.SonrakiDozTarihi" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="YeniAsi.Not" class="form-label"></label>
+                        <textarea asp-for="YeniAsi.Not" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="YeniAsi.Not" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-success">Aşıyı Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
