@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikSistemi.Data;
@@ -36,8 +37,52 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
-// Önce MVC kurulur; REST API (Gün 4) ve MCP (Gün 5) aynı servis katmanını paylaşacak.
-builder.Services.AddControllersWithViews();
+// API isteklerinde cookie middleware'inin login sayfasına 302 yönlendirmesi yerine
+// standart REST yanıtları (401/403) dönmesi sağlanır. MVC ekranları etkilenmez.
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+});
+
+// Önce MVC kurulur; REST API (Gün 6) ve MCP aynı servis katmanını paylaşır.
+// Klinik/hayvan/randevu entity'leri birbirine navigation property ile bağlıdır;
+// IgnoreCycles, döngüsel referansta sonsuz JSON üretilmesini engeller.
+builder.Services.AddControllersWithViews()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+    });
+
+// Swagger/OpenAPI yalnızca Development ortamında etkinleştirilir; üretimde
+// API şeması dışarıya açılmaz. Swashbuckle, controller'lardaki [ApiController]
+// rotalarını ve DTO şemalarını otomatik keşfeder.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen();
+}
 
 // İş mantığı servis katmanında toplanır: MVC, REST API ve MCP aynı örnekleri kullanır.
 // Scoped yaşam süresi DbContext ile aynıdır; bir istek boyunca tek context/transaction akışı olur
@@ -56,6 +101,17 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
+}
+
+// Swagger UI: https://localhost:7230/swagger (Development profili).
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Veteriner Klinik Sistemi API v1");
+        options.RoutePrefix = "swagger";
+    });
 }
 
 app.UseHttpsRedirection();
