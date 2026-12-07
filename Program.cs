@@ -43,7 +43,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Events.OnRedirectToLogin = context =>
     {
-        if (context.Request.Path.StartsWithSegments("/api"))
+        // MCP istemcileri HTML login sayfasını takip edemez; /mcp için de 401 döneriz.
+        if (context.Request.Path.StartsWithSegments("/api") ||
+            context.Request.Path.StartsWithSegments("/mcp"))
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return Task.CompletedTask;
@@ -55,7 +57,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 
     options.Events.OnRedirectToAccessDenied = context =>
     {
-        if (context.Request.Path.StartsWithSegments("/api"))
+        if (context.Request.Path.StartsWithSegments("/api") ||
+            context.Request.Path.StartsWithSegments("/mcp"))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return Task.CompletedTask;
@@ -93,6 +96,13 @@ builder.Services.AddScoped<IVeterinerHekimService, VeterinerHekimService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
 builder.Services.AddScoped<IAsiKaydiService, AsiKaydiService>();
 builder.Services.AddScoped<IRandevuService, RandevuService>();
+
+// MCP sunucusu: Streamable HTTP taşıması ve [McpServerToolType] işaretli sınıfların
+// otomatik keşfi. Araç sınıfı DbContext'e değil, yukarıdaki scoped servis arayüzlerine
+// bağımlıdır; böylece MVC/REST/MCP aynı iş kurallarını kullanır.
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
 
 var app = builder.Build();
 
@@ -132,6 +142,15 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+// MCP uç noktası (Streamable HTTP). Güvenlik kararları:
+// - RequireAuthorization: MCP üzerinden randevu oluşturma/durum değiştirme gibi yazma
+//   işlemleri yapılabildiği için uç nokta anonim bırakılmaz; oturum zorunludur.
+// - DisableAntiforgery: MCP JSON-RPC POST gövdesi form/antiforgery token'ı taşımaz;
+//   CSRF koruması cookie kimlik doğrulaması ve SameSite davranışıyla sağlanır.
+app.MapMcp("/mcp")
+    .DisableAntiforgery()
+    .RequireAuthorization();
 
 // Roller ve ilk Admin uygulama açılırken seed'lenir (idempotent: tekrar çağrı güvenlidir).
 // Seed çağrısı Build() sonrasındadır: 'dotnet ef' tasarım zamanında host'u çalıştırmaz,

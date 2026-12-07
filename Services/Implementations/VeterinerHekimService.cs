@@ -29,6 +29,9 @@ public class VeterinerHekimService : IVeterinerHekimService
     public async Task<ServisSonucu<IReadOnlyList<VeterinerHekim>>> KlinikeGoreListeleAsync(int klinikId)
     {
         var hekimler = await _db.VeterinerHekimler.AsNoTracking()
+            // MCP/API yanıtlarında "Klinik" adı da döndüğü için ilişki burada da yüklenir;
+            // aksi halde klinik filtresiyle çağrıldığında navigasyon alanı null kalırdı.
+            .Include(v => v.Klinik)
             .Where(v => v.KlinikId == klinikId)
             .OrderBy(v => v.AdSoyad)
             .ToListAsync();
