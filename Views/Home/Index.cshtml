@@ -1,8 +1,508 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model HomeDashboardViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@functions {
+    // Durum rozetleri iki ayrı bölümde kullanıldığı için tek yerde tanımlanır.
+    private static string DurumSinifi(RandevuDurumu durum) => durum switch
+    {
+        RandevuDurumu.Onaylandi => "bg-success",
+        RandevuDurumu.Reddedildi => "bg-danger",
+        _ => "bg-warning"
+    };
+
+    private static string DurumAdi(RandevuDurumu durum) => durum switch
+    {
+        RandevuDurumu.Onaylandi => "Onaylandı",
+        RandevuDurumu.Reddedildi => "Reddedildi",
+        _ => "Bekliyor"
+    };
+}
+
+@if (!Model.GirisYapildi)
+{
+    @* ============================================================
+       1) MİSAFİR DENEYİMİ
+       Sade tanıtım: net başlık, kısa açıklama, aksiyon ve özet listeler.
+       Kişisel veri gösterilmez.
+       ============================================================ *@
+    <section class="page-hero">
+        <span class="page-hero-badge">
+            <i class="fa-solid fa-paw" aria-hidden="true"></i> Veteriner Klinik Sistemi
+        </span>
+        <h1>Evcil dostlarınız için güvenilir bakım.</h1>
+        <p class="lead">
+            Klinikleri keşfedin, uzman veteriner hekimlerden randevu alın ve
+            evcil hayvanlarınızın sağlık takibini tek yerden yönetin.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Account" asp-action="Login" class="btn btn-primary">
+                <i class="fa-solid fa-right-to-bracket me-1" aria-hidden="true"></i> Giriş Yap
+            </a>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary">
+                <i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i> Kayıt Ol
+            </a>
+        </div>
+
+        <ul class="hero-meta">
+            <li><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Online randevu</li>
+            <li><i class="fa-solid fa-syringe" aria-hidden="true"></i> Dijital aşı takibi</li>
+            <li><i class="fa-solid fa-user-doctor" aria-hidden="true"></i> Uzman hekim kadrosu</li>
+        </ul>
+
+        <div class="summary-strip">
+            <div class="summary-item">
+                <span class="summary-num">@Model.KlinikSayisi</span>
+                <span class="summary-label">Kayıtlı klinik</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-num">@Model.HizmetSayisi</span>
+                <span class="summary-label">Sunulan hizmet</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-num">7/24</span>
+                <span class="summary-label">Online erişim</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <span class="section-eyebrow mb-2"><i class="fa-solid fa-hospital" aria-hidden="true"></i> Keşfet</span>
+            <h2 class="h4 mb-1">Klinikler ve hizmetler</h2>
+            <p class="text-muted mb-0">Sisteme kayıtlı klinikler ve sunulan hizmetlere göz atın.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card stat-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="stat-icon bg-primary-subtle" aria-hidden="true"><i class="fa-solid fa-hospital"></i></div>
+                        <div>
+                            <h3 class="h6 mb-1">Klinikler</h3>
+                            <p class="text-muted small mb-0">Adres ve iletişim bilgileri</p>
+                        </div>
+                    </div>
+
+                    @if (Model.Klinikler.Count == 0)
+                    {
+                        <div class="alert alert-light border mb-0 small">Henüz kayıtlı klinik bulunmuyor.</div>
+                    }
+                    else
+                    {
+                        <ul class="list-group feature-list list-group-flush">
+                            @foreach (var klinik in Model.Klinikler.Take(5))
+                            {
+                                <li class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <div class="fw-semibold">@klinik.Ad</div>
+                                            <div class="small text-muted">@klinik.Adres</div>
+                                            @if (!string.IsNullOrWhiteSpace(klinik.Telefon))
+                                            {
+                                                <div class="small text-muted">@klinik.Telefon</div>
+                                            }
+                                        </div>
+                                        <span class="badge bg-light text-nowrap">
+                                            @Model.Hizmetler.Count(h => h.KlinikId == klinik.Id) hizmet
+                                        </span>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                        @if (Model.Klinikler.Count > 5)
+                        {
+                            <p class="small text-muted mb-0 mt-3">ve @(Model.Klinikler.Count - 5) klinik daha...</p>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card stat-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="stat-icon bg-success-subtle" aria-hidden="true"><i class="fa-solid fa-stethoscope"></i></div>
+                        <div>
+                            <h3 class="h6 mb-1">Hizmetler</h3>
+                            <p class="text-muted small mb-0">Muayene, aşı ve bakım hizmetleri</p>
+                        </div>
+                    </div>
+
+                    @if (Model.Hizmetler.Count == 0)
+                    {
+                        <div class="alert alert-light border mb-0 small">Henüz tanımlı hizmet bulunmuyor.</div>
+                    }
+                    else
+                    {
+                        <ul class="list-group feature-list list-group-flush">
+                            @foreach (var hizmet in Model.Hizmetler.Take(5))
+                            {
+                                <li class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <div class="fw-semibold">@hizmet.Ad</div>
+                                            <div class="small text-muted">
+                                                @(hizmet.Klinik?.Ad ?? "Klinik bilgisi yok") &middot; @hizmet.SureDakika dk
+                                            </div>
+                                        </div>
+                                        <span class="price-pill">@hizmet.Ucret.ToString("N2") ₺</span>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                        @if (Model.Hizmetler.Count > 5)
+                        {
+                            <p class="small text-muted mb-0 mt-3">ve @(Model.Hizmetler.Count - 5) hizmet daha...</p>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (Model.YoneticiMi)
+{
+    @* ============================================================
+       2) ADMIN / VETERİNER DENEYİMİ
+       Sistem geneli sayaçlar ve hızlı işlem gerektiren randevular.
+       ============================================================ *@
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="role-pill @(User.IsInRole(DbInitializer.AdminRole) ? "role-pill-admin" : "role-pill-vet") mb-2">
+                @(User.IsInRole(DbInitializer.AdminRole) ? "Admin Paneli" : "Veteriner Paneli")
+            </span>
+            <h1 class="h3 mb-1">Hoş geldiniz, @Model.KullaniciAdi</h1>
+            <p class="text-muted mb-0">@Model.Bugun &middot; Kliniğinizin genel durumuna göz atın.</p>
+        </div>
+        <a asp-controller="RandevuYonetim" asp-action="Index" class="btn btn-primary">
+            <i class="fa-solid fa-calendar-check me-1" aria-hidden="true"></i> Randevu Yönetimi
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted small text-uppercase fw-semibold mb-1">Klinik</p>
+                            <div class="fs-2 fw-semibold lh-1">@Model.KlinikSayisi</div>
+                        </div>
+                        <div class="stat-icon bg-primary-subtle" aria-hidden="true"><i class="fa-solid fa-hospital"></i></div>
+                    </div>
+                    <p class="small text-muted mb-0 mt-2">Sistemde kayıtlı klinik</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted small text-uppercase fw-semibold mb-1">Veteriner Hekim</p>
+                            <div class="fs-2 fw-semibold lh-1">@Model.VeterinerHekimSayisi</div>
+                        </div>
+                        <div class="stat-icon bg-success-subtle" aria-hidden="true"><i class="fa-solid fa-user-doctor"></i></div>
+                    </div>
+                    <p class="small text-muted mb-0 mt-2">Aktif hekim kadrosu</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted small text-uppercase fw-semibold mb-1">Hizmet</p>
+                            <div class="fs-2 fw-semibold lh-1">@Model.HizmetSayisi</div>
+                        </div>
+                        <div class="stat-icon bg-info-subtle" aria-hidden="true"><i class="fa-solid fa-syringe"></i></div>
+                    </div>
+                    <p class="small text-muted mb-0 mt-2">Tanımlı hizmet kalemi</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted small text-uppercase fw-semibold mb-1">Bekleyen Randevu</p>
+                            <div class="fs-2 fw-semibold lh-1">@Model.BekleyenRandevuSayisi</div>
+                        </div>
+                        <div class="stat-icon bg-warning-subtle" aria-hidden="true"><i class="fa-solid fa-hourglass-half"></i></div>
+                    </div>
+                    @if (Model.BekleyenRandevuSayisi > 0)
+                    {
+                        <p class="small text-warning-emphasis mb-0 mt-2">Onayınızı bekliyor</p>
+                    }
+                    else
+                    {
+                        <p class="small text-muted mb-0 mt-2">Bekleyen randevu yok</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card stat-card mb-4">
+        <div class="card-body d-flex flex-wrap align-items-center gap-2">
+            <span class="fw-semibold me-2 small text-muted">Hızlı işlemler:</span>
+            <a asp-controller="RandevuYonetim" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                <i class="fa-solid fa-calendar-check me-1" aria-hidden="true"></i>Randevuları Yönet
+            </a>
+            @if (User.IsInRole(DbInitializer.AdminRole))
+            {
+                <a asp-controller="Klinik" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-hospital me-1" aria-hidden="true"></i>Klinikler
+                </a>
+                <a asp-controller="Hizmet" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-stethoscope me-1" aria-hidden="true"></i>Hizmetler
+                </a>
+                <a asp-controller="VeterinerHekim" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-user-doctor me-1" aria-hidden="true"></i>Veteriner Hekimler
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h2 class="h6 mb-1">İlgilenmeniz gereken randevular</h2>
+                <p class="text-muted small mb-0">Onay bekleyenler ve yaklaşan onaylı randevular.</p>
+            </div>
+            <a asp-controller="RandevuYonetim" asp-action="Index" class="btn btn-sm btn-outline-primary">Tümünü Gör</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Tarih / Saat</th>
+                        <th>Hasta</th>
+                        <th>Klinik / Hekim</th>
+                        <th>Hizmet</th>
+                        <th>Durum</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.HizliRandevular.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                Şu anda ilgilenmeniz gereken bir randevu yok.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var randevu in Model.HizliRandevular)
+                        {
+                            <tr>
+                                <td class="text-nowrap">
+                                    @randevu.BaslangicZamaniUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                </td>
+                                <td class="fw-semibold">@(randevu.EvcilHayvan?.Ad ?? "-")</td>
+                                <td>
+                                    @(randevu.Klinik?.Ad ?? "-")
+                                    <br />
+                                    <small class="text-muted">@(randevu.VeterinerHekim?.AdSoyad ?? "-")</small>
+                                </td>
+                                <td>@(randevu.Hizmet?.Ad ?? "-")</td>
+                                <td>
+                                    <span class="badge @DurumSinifi(randevu.Durum)">@DurumAdi(randevu.Durum)</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    @if (randevu.Durum == RandevuDurumu.Bekliyor)
+                                    {
+                                        <form asp-controller="RandevuYonetim" asp-action="DurumGuncelle" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@randevu.Id" />
+                                            <input type="hidden" name="durum" value="@((int)RandevuDurumu.Onaylandi)" />
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Onayla</button>
+                                        </form>
+                                        <form asp-controller="RandevuYonetim" asp-action="DurumGuncelle" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@randevu.Id" />
+                                            <input type="hidden" name="durum" value="@((int)RandevuDurumu.Reddedildi)" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                        </form>
+                                    }
+                                    <a asp-controller="RandevuYonetim" asp-action="NotDuzenle" asp-route-id="@randevu.Id"
+                                       class="btn btn-sm btn-outline-secondary">Not</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    @* ============================================================
+       3) ÜYE DENEYİMİ
+       Yalnızca kendi hayvan ve randevu özeti; IDOR filtreleri servis içinde.
+       ============================================================ *@
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="role-pill role-pill-member mb-2">Üye Paneli</span>
+            <h1 class="h3 mb-1">Merhaba, @Model.KullaniciAdi</h1>
+            <p class="text-muted mb-0">@Model.Bugun &middot; Dostlarınızın sağlık özeti burada.</p>
+        </div>
+        <a asp-controller="Randevu" asp-action="Create" class="btn btn-primary">
+            <i class="fa-solid fa-calendar-plus me-1" aria-hidden="true"></i> Yeni Randevu Al
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted small text-uppercase fw-semibold mb-1">Evcil Hayvan</p>
+                            <div class="fs-2 fw-semibold lh-1">@Model.EvcilHayvanSayisi</div>
+                        </div>
+                        <div class="stat-icon bg-primary-subtle" aria-hidden="true"><i class="fa-solid fa-paw"></i></div>
+                    </div>
+                    <p class="small text-muted mb-0 mt-2">Kayıtlı dostunuz</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted small text-uppercase fw-semibold mb-1">Yaklaşan Randevu</p>
+                            <div class="fs-2 fw-semibold lh-1">@Model.YaklasanRandevuSayisi</div>
+                        </div>
+                        <div class="stat-icon bg-success-subtle" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
+                    </div>
+                    <p class="small text-muted mb-0 mt-2">Onaylanmış ve tarihi gelmemiş</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted small text-uppercase fw-semibold mb-1">Bekleyen Randevu</p>
+                            <div class="fs-2 fw-semibold lh-1">@Model.UyeBekleyenRandevuSayisi</div>
+                        </div>
+                        <div class="stat-icon bg-warning-subtle" aria-hidden="true"><i class="fa-solid fa-hourglass-half"></i></div>
+                    </div>
+                    <p class="small text-muted mb-0 mt-2">Onay bekleyen talebiniz</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.EvcilHayvanSayisi == 0)
+    {
+        <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>
+                <i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i>
+                Henüz kayıtlı bir evcil hayvanınız yok. Randevu alabilmek için önce dostunuzu ekleyin.
+            </span>
+            <a asp-controller="EvcilHayvan" asp-action="Create" class="btn btn-sm btn-primary">
+                <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Evcil Hayvan Ekle
+            </a>
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <a asp-controller="Randevu" asp-action="Create" class="card quick-action h-100 text-decoration-none text-reset">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-primary-subtle" aria-hidden="true"><i class="fa-solid fa-calendar-plus"></i></div>
+                    <div>
+                        <h2 class="h6 mb-1">Yeni Randevu Al</h2>
+                        <p class="text-muted small mb-0">Uygun klinik, hekim ve saati seçerek randevu oluşturun.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a asp-controller="EvcilHayvan" asp-action="Create" class="card quick-action h-100 text-decoration-none text-reset">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-warning-subtle" aria-hidden="true"><i class="fa-solid fa-paw"></i></div>
+                    <div>
+                        <h2 class="h6 mb-1">Evcil Hayvan Ekle</h2>
+                        <p class="text-muted small mb-0">Dostunuzun bilgilerini ve aşı takvimini kayıt altına alın.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="table-card h-100">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h2 class="h6 mb-1">Yaklaşan randevularım</h2>
+                        <p class="text-muted small mb-0">Onaylanmış ve tarihi gelmemiş randevularınız.</p>
+                    </div>
+                    <a asp-controller="Randevu" asp-action="Index" class="btn btn-sm btn-outline-primary">Tümü</a>
+                </div>
+
+                @if (Model.YaklasanRandevular.Count == 0)
+                {
+                    <div class="card-body">
+                        <div class="alert alert-light border mb-0">
+                            Yaklaşan onaylı randevunuz yok.
+                            <a asp-controller="Randevu" asp-action="Create" class="alert-link">Hemen randevu alın.</a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var randevu in Model.YaklasanRandevular)
+                        {
+                            <div class="list-group-item py-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <div>
+                                        <div class="fw-semibold">
+                                            @randevu.BaslangicZamaniUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                            &middot; @(randevu.EvcilHayvan?.Ad ?? "-")
+                                        </div>
+                                        <div class="small text-muted">
+                                            @(randevu.Klinik?.Ad ?? "-") &middot; @(randevu.VeterinerHekim?.AdSoyad ?? "-")
+                                            &middot; @(randevu.Hizmet?.Ad ?? "-")
+                                        </div>
+                                    </div>
+                                    <a asp-controller="Randevu" asp-action="Details" asp-route-id="@randevu.Id"
+                                       class="btn btn-sm btn-outline-primary">Detay</a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card stat-card h-100">
+                <div class="card-body p-4">
+                    <div class="stat-icon bg-warning-subtle mb-3" aria-hidden="true"><i class="fa-solid fa-lightbulb"></i></div>
+                    <h2 class="h6">Randevu ipuçları</h2>
+                    <ul class="small text-muted ps-3 mb-0">
+                        <li class="mb-2">Randevunuzu gelmeden önce hayvanınızın aşı kartını yanınıza alın.</li>
+                        <li class="mb-2">Onay bekleyen talebiniz olduğunda bu sayfadan takip edebilirsiniz.</li>
+                        <li>Randevu saatinden önce iptal ederseniz başka bir üye için yer açılır.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+}

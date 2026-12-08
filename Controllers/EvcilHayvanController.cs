@@ -75,6 +75,11 @@ public class EvcilHayvanController : Controller
         await KlinikleriYukleAsync();
         ViewBag.MevcutFotograf = null;
 
+        // Sahiplik alanı formdan gelmez ([Bind] dışında). Boş kalan bu alan [Required]
+        // yüzünden ModelState'i geçersiz kılıyordu; sahibi servis oturumdan yazdığı için
+        // MVC doğrulamasını kaldırıyoruz. IDOR kontrolü servis katmanında devam eder.
+        ModelState.Remove(nameof(EvcilHayvan.SahipKullaniciId));
+
         var fotografHata = FotografHataGetir(fotograf);
         if (fotografHata is not null)
             ModelState.AddModelError("fotograf", fotografHata);
@@ -148,6 +153,10 @@ public class EvcilHayvanController : Controller
         var fotografHata = FotografHataGetir(fotograf);
         if (fotografHata is not null)
             ModelState.AddModelError("fotograf", fotografHata);
+
+        // Güncellemede de sahiplik alanı formdan gelmez; sahibi servis mevcut kayıttan korur.
+        ModelState.Remove(nameof(EvcilHayvan.SahipKullaniciId));
+
         if (!ModelState.IsValid)
             return View(hayvan);
 

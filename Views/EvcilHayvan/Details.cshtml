@@ -3,98 +3,120 @@
     ViewData["Title"] = $"{Model.Hayvan.Ad} - Detay";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
+        <span class="section-eyebrow mb-1"><i class="fa-solid fa-paw" aria-hidden="true"></i> Sağlık Dosyası</span>
         <h1 class="h3 mb-0">@Model.Hayvan.Ad</h1>
         <p class="text-muted mb-0">@Model.Hayvan.Tur &middot; @Model.Hayvan.Irk &middot; Aşı Takvimi</p>
     </div>
     <div class="d-flex gap-2">
-        <a asp-action="Edit" asp-route-id="@Model.Hayvan.Id" class="btn btn-outline-secondary">Düzenle</a>
-        <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+        <a asp-action="Edit" asp-route-id="@Model.Hayvan.Id" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Düzenle
+        </a>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Geri Dön
+        </a>
     </div>
 </div>
 
-<div class="row g-3">
+<div class="row g-4">
     <div class="col-md-4">
-        <div class="card shadow-sm">
-            @if (!string.IsNullOrWhiteSpace(Model.Hayvan.FotografYolu))
-            {
-                <img src="@Model.Hayvan.FotografYolu" class="card-img-top" alt="@Model.Hayvan.Ad" />
-            }
-            else
-            {
-                <div class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 220px;">Fotoğraf yok</div>
-            }
+        <div class="card pet-card shadow-sm">
+            <div class="pet-photo-wrap pet-photo-wrap-lg">
+                @if (!string.IsNullOrWhiteSpace(Model.Hayvan.FotografYolu))
+                {
+                    <img src="@Model.Hayvan.FotografYolu" class="pet-photo" alt="@Model.Hayvan.Ad" />
+                }
+                else
+                {
+                    <div class="pet-photo-placeholder" aria-hidden="true">
+                        <i class="fa-solid fa-paw"></i>
+                    </div>
+                }
+                <div class="pet-badges">
+                    <span class="pet-badge"><i class="fa-solid fa-dog me-1" aria-hidden="true"></i>@Model.Hayvan.Tur</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.Hayvan.Irk))
+                    {
+                        <span class="pet-badge pet-badge-accent">@Model.Hayvan.Irk</span>
+                    }
+                </div>
+            </div>
             <div class="card-body">
                 <dl class="row mb-0 small">
-                    <dt class="col-6">Doğum tarihi</dt>
-                    <dd class="col-6">@Model.Hayvan.DogumTarihi.ToString("dd.MM.yyyy")</dd>
-                    <dt class="col-6">Kilo</dt>
-                    <dd class="col-6">@Model.Hayvan.Kilo kg</dd>
-                    <dt class="col-6">Klinik</dt>
-                    <dd class="col-6">@(Model.Hayvan.Klinik?.Ad ?? "-")</dd>
+                    <dt class="col-6"><i class="fa-regular fa-calendar me-1 text-muted" aria-hidden="true"></i>Doğum tarihi</dt>
+                    <dd class="col-6 text-end fw-semibold">@Model.Hayvan.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+                    <dt class="col-6"><i class="fa-solid fa-weight-scale me-1 text-muted" aria-hidden="true"></i>Kilo</dt>
+                    <dd class="col-6 text-end fw-semibold">@Model.Hayvan.Kilo kg</dd>
+                    <dt class="col-6"><i class="fa-solid fa-hospital me-1 text-muted" aria-hidden="true"></i>Klinik</dt>
+                    <dd class="col-6 text-end fw-semibold">@(Model.Hayvan.Klinik?.Ad ?? "-")</dd>
                 </dl>
             </div>
         </div>
     </div>
 
     <div class="col-md-8">
-        <div class="card shadow-sm mb-3">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <span class="fw-semibold">Aşı Kayıtları</span>
-                <span class="badge bg-secondary">@Model.AsiKayitlari.Count kayıt</span>
+        <div class="table-card mb-4">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white">
+                <span class="fw-semibold">
+                    <i class="fa-solid fa-syringe me-2 text-primary" aria-hidden="true"></i>Aşı Kayıtları
+                </span>
+                <span class="badge bg-light text-dark border">@Model.AsiKayitlari.Count kayıt</span>
             </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-striped align-middle mb-0">
-                        <thead>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Aşı</th>
+                            <th>Yapıldığı</th>
+                            <th>Sonraki Doz</th>
+                            <th>Not</th>
+                            <th class="text-end">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.AsiKayitlari.Count == 0)
+                        {
                             <tr>
-                                <th>Aşı</th>
-                                <th>Yapıldığı</th>
-                                <th>Sonraki Doz</th>
-                                <th>Not</th>
-                                <th class="text-end">İşlem</th>
+                                <td colspan="5" class="text-center text-muted py-3">
+                                    <i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i>Henüz aşı kaydı eklenmemiş.
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @if (Model.AsiKayitlari.Count == 0)
+                        }
+                        else
+                        {
+                            @foreach (var asi in Model.AsiKayitlari)
                             {
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted py-3">Henüz aşı kaydı eklenmemiş.</td>
+                                    <td class="fw-semibold">@asi.AsiAdi</td>
+                                    <td class="text-nowrap">@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                    <td class="text-nowrap">
+                                        @asi.SonrakiDozTarihi.ToString("dd.MM.yyyy")
+                                        @if (asi.SonrakiDozTarihi <= DateOnly.FromDateTime(DateTime.Today))
+                                        {
+                                            <span class="badge bg-warning">Yaklaştı</span>
+                                        }
+                                    </td>
+                                    <td>@(string.IsNullOrWhiteSpace(asi.Not) ? "-" : asi.Not)</td>
+                                    <td class="text-end">
+                                        <form asp-action="AsiSil" asp-route-id="@asi.Id" asp-route-evcilHayvanId="@Model.Hayvan.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('Bu aşı kaydı silinsin mi?');">
+                                                <i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Sil
+                                            </button>
+                                        </form>
+                                    </td>
                                 </tr>
                             }
-                            else
-                            {
-                                @foreach (var asi in Model.AsiKayitlari)
-                                {
-                                    <tr>
-                                        <td class="fw-semibold">@asi.AsiAdi</td>
-                                        <td class="text-nowrap">@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
-                                        <td class="text-nowrap">
-                                            @asi.SonrakiDozTarihi.ToString("dd.MM.yyyy")
-                                            @if (asi.SonrakiDozTarihi <= DateOnly.FromDateTime(DateTime.Today))
-                                            {
-                                                <span class="badge bg-warning text-dark">Yaklaştı</span>
-                                            }
-                                        </td>
-                                        <td>@(string.IsNullOrWhiteSpace(asi.Not) ? "-" : asi.Not)</td>
-                                        <td class="text-end">
-                                            <form asp-action="AsiSil" asp-route-id="@asi.Id" asp-route-evcilHayvanId="@Model.Hayvan.Id" method="post" class="d-inline">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                        onclick="return confirm('Bu aşı kaydı silinsin mi?');">Sil</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                }
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                        }
+                    </tbody>
+                </table>
             </div>
         </div>
 
         <div class="card shadow-sm">
-            <div class="card-header fw-semibold">Yeni Aşı Kaydı Ekle</div>
+            <div class="card-header fw-semibold bg-white">
+                <i class="fa-solid fa-plus me-2 text-primary" aria-hidden="true"></i>Yeni Aşı Kaydı Ekle
+            </div>
             <div class="card-body">
                 <form asp-action="AsiEkle" asp-route-id="@Model.Hayvan.Id" method="post">
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
@@ -122,7 +144,9 @@
                         <textarea asp-for="YeniAsi.Not" class="form-control" rows="2"></textarea>
                         <span asp-validation-for="YeniAsi.Not" class="text-danger"></span>
                     </div>
-                    <button type="submit" class="btn btn-success">Aşıyı Kaydet</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Aşıyı Kaydet
+                    </button>
                 </form>
             </div>
         </div>

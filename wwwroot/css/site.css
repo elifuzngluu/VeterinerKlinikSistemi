@@ -1,5 +1,62 @@
+/* ============================================================
+   VetKlinik - sade, temiz ve modern veteriner arayüzü
+   Renk: derin mürdüm/erik (#6b215e) + antrasit + yumuşak kehribar.
+   Bu dosya yalnızca görsel katmandır; route/form davranışı değişmez.
+   ============================================================ */
+:root {
+  --vk-primary: #6b215e;
+  --vk-primary-rgb: 107, 33, 94;
+  --vk-primary-dark: #45133e;
+  --vk-primary-soft: #fdf4fa;
+  --vk-accent: #d97706;
+  --vk-accent-dark: #b45309;
+  --vk-ink: #1e293b;
+  --vk-muted: #64748b;
+  --vk-bg: #f8fafc;
+  --vk-surface: #ffffff;
+  --vk-border: #e2e8f0;
+  --vk-radius: 12px;
+
+  --bs-primary: var(--vk-primary);
+  --bs-primary-rgb: var(--vk-primary-rgb);
+  --bs-primary-bg-subtle: #fdf4fa;
+  --bs-primary-border-subtle: #efcfe3;
+  --bs-primary-text-emphasis: #581c4f;
+  /* Bootstrap "success" değişkenleri semantik durumlar için yumuşak yeşil kalır;
+     tema birincil rengi mürdümdür (primary). */
+  --bs-success-rgb: 22, 101, 52;
+  --bs-success-bg-subtle: #ecfdf5;
+  --bs-success-border-subtle: #bbf7d0;
+  --bs-success-text-emphasis: #166534;
+  --bs-warning-rgb: 217, 119, 6;
+  --bs-warning-bg-subtle: #fffbeb;
+  --bs-warning-border-subtle: #fde68a;
+  --bs-warning-text-emphasis: #92400e;
+  --bs-danger-rgb: 220, 38, 38;
+  --bs-danger-bg-subtle: #fef2f2;
+  --bs-danger-border-subtle: #fecaca;
+  --bs-danger-text-emphasis: #991b1b;
+  --bs-info-rgb: 14, 116, 144;
+  --bs-info-bg-subtle: #ecfeff;
+  --bs-info-border-subtle: #a5f3fc;
+  --bs-info-text-emphasis: #155e75;
+  --bs-body-bg: var(--vk-bg);
+  --bs-body-color: var(--vk-ink);
+  --bs-body-font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bs-body-font-size: 0.95rem;
+  --bs-border-color: var(--vk-border);
+  --bs-border-radius: 8px;
+  --bs-border-radius-lg: var(--vk-radius);
+  --bs-link-color: var(--vk-primary);
+  --bs-link-hover-color: var(--vk-primary-dark);
+  --bs-secondary-color: var(--vk-muted);
+  --bs-tertiary-bg: #f8fafc;
+  --bs-emphasis-color: var(--vk-ink);
+}
+
 html {
-  font-size: 14px;
+  font-size: 15px;
+  min-height: 100%;
 }
 
 @media (min-width: 768px) {
@@ -8,24 +65,752 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
 body {
-  margin-bottom: 60px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--bs-body-font-family);
+  color: var(--vk-ink);
+  background-color: var(--vk-bg);
+  -webkit-font-smoothing: antialiased;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.app-main {
+  flex: 1 0 auto;
+  padding-top: 1.5rem;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  color: var(--vk-ink);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+a {
+  transition: color 0.15s ease;
+}
+
+::selection {
+  background: #f5e6f1;
+}
+
+/* ============================================================
+   Navbar: beyaz, ince alt çizgi, ferah
+   ============================================================ */
+.app-navbar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--vk-border);
+  box-shadow: none;
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}
+
+.app-navbar .navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0;
+  margin-right: 1.25rem;
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  color: #fff;
+  background: var(--vk-primary);
+}
+
+.brand-mark svg {
+  width: 20px;
+  height: 20px;
+}
+
+.brand-mark-sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.brand-mark-sm svg {
+  width: 16px;
+  height: 16px;
+}
+
+.brand-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--vk-ink);
+  letter-spacing: -0.01em;
+}
+
+.app-navbar .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+.app-navbar .nav-link i {
+  font-size: 0.9rem;
+  color: var(--vk-muted);
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link:focus-visible {
+  color: var(--vk-primary);
+  background: #f8fafc;
+  outline: none;
+}
+
+.app-navbar .dropdown-menu {
+  border: 1px solid var(--vk-border);
+  border-radius: 10px;
+  padding: 0.35rem;
+  box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.2);
+}
+
+.app-navbar .dropdown-item {
+  border-radius: 7px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+.app-navbar .dropdown-item:hover,
+.app-navbar .dropdown-item:focus {
+  background: #f8fafc;
+  color: var(--vk-primary);
+}
+
+.user-chip {
+  font-size: 0.84rem;
+  color: #475569;
+}
+
+.user-chip-name {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Rol rozetleri: yumuşak pastel, küçük etiket */
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.role-pill-admin {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.role-pill-vet {
+  /* Veteriner rol rozeti: tema uyumlu yumuşak mürdüm/erik pastel */
+  background: #f5e6f1;
+  color: #6b215e;
+}
+
+.role-pill-member {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+@media (max-width: 991.98px) {
+  .app-navbar .navbar-collapse {
+    margin-top: 0.65rem;
+    padding: 0.5rem 0 0.75rem;
+    border-top: 1px solid var(--vk-border);
+  }
+}
+
+/* ============================================================
+   Butonlar
+   ============================================================ */
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 0.55rem 1rem;
+}
+
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--vk-primary);
+  --bs-btn-border-color: var(--vk-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--vk-primary-dark);
+  --bs-btn-hover-border-color: var(--vk-primary-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #3a1035;
+  --bs-btn-active-border-color: #3a1035;
+  --bs-btn-disabled-bg: var(--vk-primary);
+  --bs-btn-disabled-border-color: var(--vk-primary);
+  --bs-btn-focus-shadow-rgb: var(--vk-primary-rgb);
+}
+
+.btn-accent {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--vk-accent);
+  --bs-btn-border-color: var(--vk-accent);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--vk-accent-dark);
+  --bs-btn-hover-border-color: var(--vk-accent-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #92400e;
+  --bs-btn-active-border-color: #92400e;
+  --bs-btn-focus-shadow-rgb: 217, 119, 6;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--vk-primary);
+  --bs-btn-border-color: #d8a9ca;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--vk-primary);
+  --bs-btn-hover-border-color: var(--vk-primary);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--vk-primary-dark);
+  --bs-btn-active-border-color: var(--vk-primary-dark);
+  --bs-btn-focus-shadow-rgb: var(--vk-primary-rgb);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: #475569;
+  --bs-btn-border-color: #cbd5e1;
+  --bs-btn-hover-bg: #475569;
+  --bs-btn-hover-border-color: #475569;
+  --bs-btn-active-bg: #334155;
+  --bs-btn-active-border-color: #334155;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: #dc2626;
+  --bs-btn-border-color: #fca5a5;
+  --bs-btn-hover-bg: #dc2626;
+  --bs-btn-hover-border-color: #dc2626;
+  --bs-btn-active-bg: #b91c1c;
+  --bs-btn-active-border-color: #b91c1c;
+}
+
+.btn-success {
+  /* Onay/başarı aksiyonu: semantik yeşil (durum anlamı korunur) */
+  --bs-btn-bg: #15803d;
+  --bs-btn-border-color: #15803d;
+  --bs-btn-hover-bg: #166534;
+  --bs-btn-hover-border-color: #166534;
+  --bs-btn-active-bg: #14532d;
+  --bs-btn-active-border-color: #14532d;
+}
+
+.btn-outline-success {
+  --bs-btn-color: #15803d;
+  --bs-btn-border-color: #86c59d;
+  --bs-btn-hover-bg: #15803d;
+  --bs-btn-hover-border-color: #15803d;
+}
+
+.btn-ghost {
+  --bs-btn-color: #475569;
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--vk-primary);
+  --bs-btn-hover-bg: #f1f5f9;
+  --bs-btn-hover-border-color: transparent;
+}
+
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.nav-link:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgba(107, 33, 94, 0.16);
+  border-color: #d8a9ca;
+  outline: none;
+}
+
+/* ============================================================
+   Kartlar, formlar, uyarılar
+   ============================================================ */
+.card {
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius);
+  box-shadow: none;
+}
+
+.card-header {
+  background: #fff;
+  border-bottom: 1px solid var(--vk-border);
+  padding: 0.9rem 1.15rem;
+}
+
+.card-body {
+  padding: 1.25rem;
+}
+
+.stat-card {
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius);
+  background: #fff;
+  box-shadow: none;
+  transition: border-color 0.15s ease;
+}
+
+.stat-card:hover {
+  border-color: #cbd5e1;
+}
+
+.stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.7rem;
+  font-size: 1.05rem;
+  flex: 0 0 auto;
+}
+
+.stat-icon.bg-primary-subtle { background: #fdf4fa !important; color: var(--vk-primary) !important; }
+/* bg-success-subtle ikonları tema aksanını (mürdüm) taşır; durum rozetiyle karıştırılmaz */
+.stat-icon.bg-success-subtle { background: #f5e6f1 !important; color: #6b215e !important; }
+.stat-icon.bg-warning-subtle { background: #fffbeb !important; color: #b45309 !important; }
+.stat-icon.bg-info-subtle { background: #ecfeff !important; color: #0e7490 !important; }
+.stat-icon.bg-danger-subtle { background: #fef2f2 !important; color: #b91c1c !important; }
+
+.quick-action {
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius);
+  background: #fff;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+a.quick-action:hover,
+.quick-action:hover {
+  border-color: #d8a9ca;
+  background: #fdf8fb;
+}
+
+.form-label {
+  font-weight: 500;
+  font-size: 0.86rem;
+  color: #334155;
+  margin-bottom: 0.4rem;
+}
+
+.form-control,
+.form-select {
+  border-radius: 8px;
+  border-color: #cbd5e1;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.92rem;
+  background-color: #fff;
+}
+
+.form-control:hover,
+.form-select:hover {
+  border-color: #94a3b8;
+}
+
+.form-text,
+.text-muted {
+  color: var(--vk-muted) !important;
+}
+
+.alert {
+  border-radius: 10px;
+  border-width: 1px;
+  padding: 0.9rem 1.1rem;
+}
+
+.alert-success { background: #ecfdf5; border-color: #bbf7d0; color: #166534; }
+.alert-danger { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.alert-info { background: #ecfeff; border-color: #a5f3fc; color: #155e75; }
+.alert-warning { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.alert-light { background: #f8fafc; border-color: var(--vk-border); color: #475569; }
+
+/* Durum rozetleri: yumuşak pastel (yalnızca burada renk kullanımı) */
+.badge {
+  border-radius: 999px;
+  padding: 0.4em 0.7em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* "Onaylandı" gibi başarı durumları okunaklı pastel yeşil kalır */
+.badge.bg-success { background: #dcfce7 !important; color: #166534 !important; }
+.badge.bg-warning { background: #fef3c7 !important; color: #92400e !important; }
+.badge.bg-danger { background: #fee2e2 !important; color: #b91c1c !important; }
+.badge.bg-secondary { background: #f1f5f9 !important; color: #475569 !important; }
+/* "primary" rozetleri tema rengiyle (mürdüm pastel) uyumlu */
+.badge.bg-primary { background: #f5e6f1 !important; color: #6b215e !important; }
+.badge.bg-info { background: #cffafe !important; color: #155e75 !important; }
+.badge.bg-light { background: #f8fafc !important; color: #475569 !important; border: 1px solid var(--vk-border); }
+
+/* ============================================================
+   Tablolar: temiz, yuvarlatılmış çerçeve
+   ============================================================ */
+.table {
+  --bs-table-border-color: #f1f5f9;
+  --bs-table-striped-bg: #fafafa;
+  --bs-table-hover-bg: #f8fafc;
+  margin-bottom: 0;
+  color: var(--vk-ink);
+}
+
+.table > thead th {
+  background: #f8fafc;
+  color: #64748b;
+  border-bottom: 1px solid var(--vk-border);
+  padding: 0.85rem 1rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table > tbody > tr > td {
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
+  border-color: #f1f5f9;
+}
+
+.table > tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+.table-card {
+  background: #fff;
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius);
+  overflow: hidden;
+}
+
+.table-card > .table-responsive {
+  border-radius: inherit;
+}
+
+.table-card .table {
+  min-width: 680px;
+}
+
+.table-card .table a:not(.btn) {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* ============================================================
+   Ana sayfa (sade hero + özet)
+   ============================================================ */
+.page-hero {
+  padding: 2rem 0 1.5rem;
+  border-bottom: 1px solid var(--vk-border);
+  margin-bottom: 2rem;
+}
+
+.page-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  margin-bottom: 1rem;
+  border-radius: 999px;
+  background: #fdf4fa;
+  color: var(--vk-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.page-hero h1 {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+  max-width: 18ch;
+}
+
+.page-hero .lead {
+  color: #64748b;
+  font-size: 1.02rem;
+  max-width: 52ch;
+  margin-bottom: 1.5rem;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.25rem;
+  padding: 0;
+  list-style: none;
+  color: #64748b;
+  font-size: 0.86rem;
+}
+
+.hero-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.hero-meta i {
+  color: var(--vk-primary);
+}
+
+.summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2rem;
+  padding: 1.1rem 0 0;
+  margin-top: 1.25rem;
+  border-top: 1px solid #eef2f7;
+}
+
+.summary-item {
+  min-width: 90px;
+}
+
+.summary-num {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--vk-ink);
+  line-height: 1.1;
+}
+
+.summary-label {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vk-primary);
+}
+
+.feature-list .list-group-item {
+  border-color: #f1f5f9;
+  padding: 0.85rem 0;
+  background: transparent;
+}
+
+.feature-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  border-radius: 0.55rem;
+  background: #fdf4fa;
+  color: var(--vk-primary);
+  font-size: 0.85rem;
+}
+
+.price-pill {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Evcil hayvan kartları
+   ============================================================ */
+.pet-card {
+  border-radius: var(--vk-radius);
+  overflow: hidden;
+}
+
+.pet-photo-wrap {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+
+.pet-photo-wrap-lg {
+  height: 300px;
+}
+
+.pet-photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.pet-photo-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #94a3b8;
+  font-size: 2.2rem;
+  background: #f1f5f9;
+}
+
+.pet-badges {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.pet-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.pet-badge-accent {
+  background: #fdf4fa;
+  color: #6b215e;
+  border-color: #efcfe3;
+}
+
+.pet-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+  color: var(--vk-muted);
+}
+
+.pet-meta strong {
+  color: #334155;
+  font-weight: 500;
+}
+
+/* ============================================================
+   Giriş / kayıt kartları
+   ============================================================ */
+.auth-card {
+  border-radius: var(--vk-radius);
+  border: 1px solid var(--vk-border);
+  box-shadow: none;
+}
+
+.auth-header {
+  padding: 1.4rem 1.5rem;
+  color: #fff;
+  background: var(--vk-primary);
+}
+
+.auth-header-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 0.7rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 1rem;
+}
+
+/* ============================================================
+   Alt bilgi: tek satır, sade
+   ============================================================ */
+.site-footer {
+  flex-shrink: 0;
+  margin-top: 3rem;
+  padding: 1.25rem 0;
+  background: #fff;
+  border-top: 1px solid var(--vk-border);
+  color: #64748b;
+  font-size: 0.86rem;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.footer-brandline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.footer-copy {
+  color: #475569;
+  font-weight: 500;
+}
+
+.footer-links-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.footer-links-inline a {
+  color: #64748b;
+  text-decoration: none;
+}
+
+.footer-links-inline a:hover {
+  color: var(--vk-primary);
+}
+
+.footer-note {
+  color: #64748b;
+}
+
+@media (max-width: 575.98px) {
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .page-hero h1 {
+    max-width: none;
+  }
+
+  .table > thead th {
+    font-size: 0.66rem;
+    padding: 0.7rem 0.8rem;
+  }
+
+  .table > tbody > tr > td {
+    padding: 0.75rem 0.8rem;
+  }
 }

@@ -1,6 +1,62 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Gizlilik ve Veri Güvenliği";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <span class="badge bg-primary-subtle text-primary-emphasis mb-3">Gizlilik Politikası</span>
+                <h1 class="h3 mb-3">Gizlilik ve Veri Güvenliği</h1>
+                <p class="text-muted">
+                    Veteriner Klinik Sistemi, üyelerine ait kişisel bilgileri ve evcil hayvanlarının
+                    sağlık kayıtlarını yalnızca hizmeti sunabilmek amacıyla işler. Bu sayfa, hangi
+                    verilerin toplandığını, nasıl kullanıldığını ve kimlerin erişebildiğini özetler.
+                </p>
+
+                <h2 class="h5 mt-4">1. Toplanan bilgiler</h2>
+                <ul class="text-muted">
+                    <li>Hesap bilgileri: ad soyad, e-posta adresi ve şifre (şifreler geri döndürülemez biçimde saklanır).</li>
+                    <li>Evcil hayvan bilgileri: tür, ırk, doğum tarihi, kilo, fotoğraf ve aşı takvimi.</li>
+                    <li>Randevu bilgileri: seçilen klinik, veteriner hekim, hizmet, tarih/saat ve randevu durumu.</li>
+                    <li>Muayene notları: yalnızca ilgili veteriner hekim ve Admin tarafından görüntülenebilir.</li>
+                </ul>
+
+                <h2 class="h5 mt-4">2. Kullanım amacı</h2>
+                <p class="text-muted">
+                    Veriler; randevu oluşturma ve yönetimi, aşı takibinin hatırlatılması, klinik
+                    hizmetlerinin planlanması ve sistem güvenliğinin sağlanması amacıyla kullanılır.
+                    Pazarlama amacıyla üçüncü taraflarla paylaşılmaz.
+                </p>
+
+                <h2 class="h5 mt-4">3. Erişim ve yetkilendirme</h2>
+                <p class="text-muted">
+                    Sistemde üç rol bulunur: <strong>Admin</strong>, <strong>Veteriner</strong> ve
+                    <strong>Üye</strong>. Üyeler yalnızca kendi hayvanlarını ve randevularını görüntüleyebilir.
+                    Başka bir kullanıcıya ait kayda erişim denemeleri sunucu tarafında engellenir;
+                    kayıt kimliği URL'den değiştirilse bile veri sahipliği her sorguda doğrulanır.
+                </p>
+
+                <h2 class="h5 mt-4">4. Veri güvenliği</h2>
+                <ul class="text-muted">
+                    <li>Tüm form işlemleri CSRF koruması ve sunucu tarafı doğrulama ile denetlenir.</li>
+                    <li>Veritabanı bağlantı bilgileri ve gizli anahtarlar kaynak kodda tutulmaz.</li>
+                    <li>Şifreler ASP.NET Core Identity'nin güvenli karma algoritmalarıyla saklanır.</li>
+                    <li>Yetkisiz erişim girişimleri rol ve sahiplik kontrolleriyle reddedilir.</li>
+                </ul>
+
+                <h2 class="h5 mt-4">5. Haklarınız</h2>
+                <p class="text-muted mb-4">
+                    Hesabınızdaki bilgileri görüntüleyebilir, güncelleyebilir ve silebilirsiniz.
+                    Talepleriniz için klinik yönetimiyle iletişime geçebilirsiniz.
+                </p>
+
+                <div class="alert alert-light border mb-0">
+                    <strong>Not:</strong> Bu sayfa eğitim amaçlı geliştirilen bir proje için hazırlanmış
+                    örnek bir gizlilik metnidir. Canlı kullanımda kurumunuzun resmî KVKK aydınlatma
+                    metniyle değiştirilmelidir.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

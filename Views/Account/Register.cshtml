@@ -4,39 +4,51 @@
     var returnUrl = ViewData["ReturnUrl"] as string;
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-header bg-success text-white">
-                <h1 class="h4 mb-0">Üye Kaydı</h1>
+<div class="row justify-content-center py-3">
+    <div class="col-md-7 col-lg-5">
+        <div class="card auth-card">
+            <div class="auth-header">
+                <div class="auth-header-icon" aria-hidden="true"><i class="fa-solid fa-paw"></i></div>
+                <h1 class="h4 mb-1 text-white">Aramıza katılın</h1>
+                <p class="mb-0 small text-white-50">Üye olarak hayvanlarınızı ve aşı takvimini yönetebilir, randevu alabilirsiniz.</p>
             </div>
-            <div class="card-body">
-                <p class="text-muted">Üye olarak hayvanlarınızı ve aşı takvimini yönetebilir, randevu alabilirsiniz.</p>
-
+            <div class="card-body p-4">
                 <form asp-action="Register" asp-route-returnUrl="@returnUrl" method="post">
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
                     <div class="mb-3">
                         <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" autocomplete="email" placeholder="ornek@eposta.com" />
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fa-solid fa-envelope text-muted" aria-hidden="true"></i></span>
+                            <input asp-for="Email" class="form-control" autocomplete="email" placeholder="ornek@eposta.com" />
+                        </div>
                         <span asp-validation-for="Email" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
                         <label asp-for="Password" class="form-label"></label>
-                        <input asp-for="Password" class="form-control" autocomplete="new-password" placeholder="Şifreniz" />
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fa-solid fa-lock text-muted" aria-hidden="true"></i></span>
+                            <input asp-for="Password" class="form-control" autocomplete="new-password" placeholder="Şifreniz" />
+                        </div>
                         <span asp-validation-for="Password" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
                         <label asp-for="ConfirmPassword" class="form-label"></label>
-                        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Şifrenizi tekrar giriniz" />
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fa-solid fa-lock text-muted" aria-hidden="true"></i></span>
+                            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Şifrenizi tekrar giriniz" />
+                        </div>
                         <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
                     </div>
 
-                    <button type="submit" class="btn btn-success w-100">Kayıt Ol</button>
-                    <p class="mt-3 mb-0 text-center">
-                        Zaten hesabınız var mı? <a asp-action="Login" asp-route-returnUrl="@returnUrl">Giriş yapın</a>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i>Kayıt Ol
+                    </button>
+                    <p class="mt-3 mb-0 text-center small text-muted">
+                        Zaten hesabınız var mı?
+                        <a asp-action="Login" asp-route-returnUrl="@returnUrl" class="fw-semibold">Giriş yapın</a>
                     </p>
                 </form>
             </div>
