@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikSistemi.Data;
+using VeterinerKlinikSistemi.Infrastructure;
 using VeterinerKlinikSistemi.Models.Entities;
 using VeterinerKlinikSistemi.Services.Implementations;
 using VeterinerKlinikSistemi.Services.Interfaces;
@@ -72,7 +73,12 @@ builder.Services.ConfigureApplicationCookie(options =>
 // Önce MVC kurulur; REST API (Gün 6) ve MCP aynı servis katmanını paylaşır.
 // Klinik/hayvan/randevu entity'leri birbirine navigation property ile bağlıdır;
 // IgnoreCycles, döngüsel referansta sonsuz JSON üretilmesini engeller.
-builder.Services.AddControllersWithViews()
+builder.Services.AddControllersWithViews(options =>
+    {
+        // Ondalık alanlar (Kilo, Ücret vb.) nokta/virgül ayrımından bağımsız bağlansın;
+        // böylece "4.5" ve "4,5" aynı değere ayrıştırılır, yanlış çarpım (45) oluşmaz.
+        options.ModelBinderProviders.Insert(0, new OndalikModelBinderProvider());
+    })
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
@@ -109,10 +115,10 @@ var app = builder.Build();
 // HTTP hattı: hata yönetimi, HTTPS yönlendirme, routing, kimlik doğrulama ve yetkilendirme sırası.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    // Üretimde yakalanmayan istisnalar 500 durum sayfasına yönlendirilir; /Home/Error da geriye dönük bırakılır.
+    app.UseExceptionHandler("/Home/StatusCode?code=500");
     app.UseHsts();
 }
-
 // Swagger UI: https://localhost:7230/swagger (Development profili).
 if (app.Environment.IsDevelopment())
 {
@@ -129,6 +135,13 @@ app.UseHttpsRedirection();
 // Kullanıcı tarafından çalışma zamanında yüklenen fotoğraflar static asset manifestinde
 // bulunmaz; MapStaticAssets'ın yanında UseStaticFiles bunların wwwroot'tan servis edilmesini sağlar.
 app.UseStaticFiles();
+
+// /api ve /mcp istekleri HTML hata sayfasına düşmemeli; REST/MCP istemcileri JSON/HTTP durum kodu bekler.
+// Bu nedenle durum kodu sayfası yeniden yürütmesi yalnızca MVC (HTML) isteklerine uygulanır.
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/api")
+               && !context.Request.Path.StartsWithSegments("/mcp"),
+    branch => branch.UseStatusCodePagesWithReExecute("/Home/StatusCode", "?code={0}"));
 app.UseRouting();
 
 // Kimlik doğrulama yetkilendirmeden ÖNCE çalışmalı.

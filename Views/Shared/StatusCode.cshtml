@@ -1,0 +1,46 @@
+﻿@model StatusCodeViewModel
+@{
+    // Durum kodunu sayfa başlığına da yansıtarak tarayıcı sekmesinde anlamlı görünmesini sağlarız.
+    ViewData["Title"] = $"{Model.Kod} - {Model.Baslik}";
+    var kodMetin = Model.Kod.ToString();
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body p-4 p-md-5 text-center">
+                @* Görsel durum kodu: mürdüm tonlarında, sakin ama fark edilir. *@
+                <div class="display-4 fw-bold mb-2" style="color: #6f2f63; letter-spacing: 0.04em;">@kodMetin</div>
+                <div class="mb-3" aria-hidden="true">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle"
+                          style="width:64px;height:64px;background:#f6edf4;color:#6f2f63;font-size:1.6rem;">
+                        <i class="fa-solid @Model.IkonCss"></i>
+                    </span>
+                </div>
+                <h1 class="h3 mb-2" style="color:#2f2130;">@Model.Baslik</h1>
+                <p class="text-muted mb-4">@Model.Aciklama</p>
+
+                @if (Model.ShowRequestId)
+                {
+                    <p class="small text-muted mb-0">
+                        Takip numarası: <code>@Model.RequestId</code>
+                    </p>
+                }
+
+                <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                        <i class="fa-solid fa-house me-1" aria-hidden="true"></i>Ana Sayfaya Dön
+                    </a>
+                    <a href="javascript:history.back()" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Önceki Sayfaya Dön
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-light border mt-3 small text-muted mb-0">
+            <i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>
+            Adresi yanlış yazdıysanız düzeltip tekrar deneyebilir veya ana sayfadan devam edebilirsiniz.
+        </div>
+    </div>
+</div>

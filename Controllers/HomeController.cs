@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinikSistemi.Data;
@@ -41,7 +41,7 @@ public class HomeController : Controller
     public async Task<IActionResult> Index()
     {
         // "Yaklaşan" karşılaştırması her zaman UTC üzerinden yapılır; veritabanındaki
-        // BaslangicZamaniUtc ile sunucunun yerel saati karıştırılmaz.
+        // BaslangicZamaniUtc ile sunucunun yerel saati karşılaştırılmaz.
         var simdi = DateTimeOffset.UtcNow;
         var yoneticiMi = User.IsInRole(DbInitializer.AdminRole) ||
                          User.IsInRole(DbInitializer.VeterinerRole);
@@ -117,10 +117,69 @@ public class HomeController : Controller
         return View();
     }
 
+    /// <summary>
+    /// HTTP durum kodları için özel Türkçe hata sayfası döndürür.
+    /// Program.cs'deki UseStatusCodePagesWithReExecute yalnızca MVC istekleri için devreye girer;
+    /// /api ve /mcp istekleri bu aksiyona yönlendirilmez, ham HTTP durum kodu alır.
+    /// </summary>
+    /// <param name="code">HTTP durum kodu (404, 403, 500 vb.).</param>
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    [ActionName("StatusCode")]
+    public IActionResult StatusCodeSayfasi(int code)
+    {
+        // Yeniden yürütme sırasında orijinal durum kodunu koru; tarayıcı/istemci doğru kodu görsün.
+        Response.StatusCode = code;
+
+        var (baslik, aciklama, ikonCss) = code switch
+        {
+            404 => (
+                "Sayfa Bulunamadı",
+                "Aradığınız sayfa taşınmış, silinmiş ya da adres yanlış yazılmış olabilir.",
+                "fa-magnifying-glass"),
+            403 => (
+                "Erişim Reddedildi",
+                "Bu sayfayı görüntüleme yetkiniz yok. Gerekliyse doğru hesapla giriş yapın.",
+                "fa-lock"),
+            401 => (
+                "Oturum Gerekli",
+                "Bu işlemi yapmak için önce oturum açmanız gerekiyor.",
+                "fa-right-to-bracket"),
+            500 => (
+                "Sunucu Hatası",
+                "İsteğiniz işlenirken beklenmeyen bir sorun oluştu. Lütfen biraz sonra tekrar deneyin.",
+                "fa-triangle-exclamation"),
+            _ => (
+                "Bir Sorun Oluştu",
+                "İsteğiniz şu anda tamamlanamadı. Lütfen tekrar deneyin.",
+                "fa-circle-exclamation")
+        };
+
+        var model = new StatusCodeViewModel
+        {
+            Kod = code,
+            Baslik = baslik,
+            Aciklama = aciklama,
+            IkonCss = ikonCss,
+            RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+        };
+
+        return View(model);
+    }
+
+    /// <summary>Geriye dönük hata rotası: beklenmeyen istisnalarda genel hata sayfası gösterir.</summary>
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        // Eski /Home/Error rotasını da özel durum sayfasına yönlendirerek tek bir görünüm kullanırız.
+        Response.StatusCode = StatusCodes.Status500InternalServerError;
+        return View("StatusCode", new StatusCodeViewModel
+        {
+            Kod = 500,
+            Baslik = "Sunucu Hatası",
+            Aciklama = "İsteğiniz işlenirken beklenmeyen bir sorun oluştu. Lütfen biraz sonra tekrar deneyin.",
+            IkonCss = "fa-triangle-exclamation",
+            RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+        });
     }
 
     /// <summary>
@@ -133,3 +192,4 @@ public class HomeController : Controller
             ? sonuc.Veri
             : Array.Empty<T>();
 }
+

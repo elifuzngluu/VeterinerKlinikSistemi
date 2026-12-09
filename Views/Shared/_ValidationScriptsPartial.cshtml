@@ -1,2 +1,30 @@
 ﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    // Ondalık sayı doğrulama/tutarlılık (Kilo, Ücret vb.):
+    // jQuery Validation varsayılan olarak '.' bekler; kullanıcı virgül (4,5) girebilir.
+    // Sunucuda OndalikModelBinder hem nokta hem virgülü kabul eder; burada istemci tarafı
+    // da aynı kabulü yapar. Değer yalnızca parse edilir, yeniden yazılmaz (girdi korunur).
+    (function ($) {
+        if (!$.validator || !$.validator.methods) return;
+        function normalizeDecimal(value) {
+            if (typeof value !== "string") return value;
+            var cleaned = $.trim(value).replace(/\s|\u00A0|\u202F/g, "");
+            var lastComma = cleaned.lastIndexOf(",");
+            var lastDot = cleaned.lastIndexOf(".");
+            if (lastComma > -1 && lastDot > -1) {
+                if (lastComma > lastDot) cleaned = cleaned.replace(/\./g, "").replace(",", ".");
+                else cleaned = cleaned.replace(/,/g, "");
+            } else if (lastComma > -1) {
+                cleaned = cleaned.replace(",", ".");
+            }
+            return cleaned;
+        }
+        var n = $.validator.methods.number, r = $.validator.methods.range, mn = $.validator.methods.min, mx = $.validator.methods.max, st = $.validator.methods.step;
+        $.validator.methods.number = function (value, element) { return this.optional(element) || n.call(this, normalizeDecimal(value), element); };
+        $.validator.methods.range = function (value, element, param) { return this.optional(element) || r.call(this, normalizeDecimal(value), element, param); };
+        $.validator.methods.min = function (value, element, param) { return this.optional(element) || mn.call(this, normalizeDecimal(value), element, param); };
+        $.validator.methods.max = function (value, element, param) { return this.optional(element) || mx.call(this, normalizeDecimal(value), element, param); };
+        if (st) $.validator.methods.step = function (value, element, param) { return this.optional(element) || st.call(this, normalizeDecimal(value), element, param); };
+    })(jQuery);
+</script>
